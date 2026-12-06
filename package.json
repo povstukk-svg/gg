@@ -1,0 +1,17 @@
+{
+  "name": "car-dealer-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/bot.test.js test/intake.test.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.2",
+    "qrcode": "^1.5.4"
+  }
+}

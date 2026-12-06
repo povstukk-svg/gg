@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Demo Auto — бот</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Demo Auto"><meta name="theme-color" content="#121417"><link rel="apple-touch-icon" href="/icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--ink:#15181c;--mute:#6b7280;--line:#e3e6ea;--soft:#f6f7f9;--acc:#d71f26;--acc2:#b3141b;--accbg:#fdecec;--ok:#14804a;--okbg:#e6f4ec;--warn:#b45309;--warnbg:#fdf3e3;--head:#121417;--head2:#1d2126;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05);--bubble:#eef0f3;--bubbleme:#dcf8c6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1013;--card:#171a1f;--ink:#eceef1;--mute:#9aa1ab;--line:#2a2f36;--soft:#1d2127;--accbg:#3a1416;--okbg:#10291c;--warnbg:#33240c;--shadow:none;--bubble:#22262d;--bubbleme:#1f3a2a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(180deg,var(--head),var(--head2));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 20px 0;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.top{display:flex;align-items:center;gap:12px;max-width:1180px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:17px;white-space:nowrap}
+.logo i{width:34px;height:34px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-style:normal;letter-spacing:0;font-size:18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.logo small{display:block;font-weight:500;letter-spacing:.04em;font-size:11px;color:#9aa3ad;margin-top:-2px}
+.pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.08);color:#d7dce2}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#7b838c}.pill.on::before{background:#2fd27a}.pill.bad::before{background:#ff5a5f}
+nav{display:flex;gap:2px;max-width:1180px;margin:8px auto 0;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;border-radius:0;color:#aab2bb;padding:10px 12px 12px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav button:hover{color:#fff}nav button.on{color:#fff;border-bottom-color:var(--acc)}
+nav .badge{background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:4px}
+main{padding:20px;max-width:1180px;margin:auto}
+h2{font-size:20px;margin:4px 0 14px;letter-spacing:-.01em}h3{font-size:15px;margin:0 0 10px}
+button,.btn{font:inherit;font-weight:600;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+button:hover,.btn:hover{border-color:#c5cad1}button:disabled{opacity:.6;cursor:wait}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.p:hover{background:var(--acc2)}
+button.d{color:var(--acc)}button.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);vertical-align:-3px;margin:0 6px 0 0}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:500}label.chk{color:var(--ink);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.mute{color:var(--mute);font-size:13px}.warn{color:var(--warn);font-weight:600}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.chip.res{background:var(--warnbg);color:var(--warn);border-color:transparent}.chip.sold{background:var(--soft);color:var(--mute)}.chip.att{background:var(--accbg);color:var(--acc);border-color:transparent}
+.alert{border-left:4px solid var(--acc);background:var(--accbg)}.alert.w{border-color:var(--warn);background:var(--warnbg)}
+/* главная */
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--head),#2a2f36);color:#fff;border:0}
+.hero .mute{color:#aab2bb}.hero b{font-size:18px}
+.switch{width:58px;height:32px;border-radius:99px;background:#4a5058;border:0;padding:0;position:relative}.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.switch.on{background:#2fb16a}.switch.on::after{left:29px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);cursor:pointer}
+.tile .n{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.tile.hot .n{color:var(--acc)}
+.qr{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-top:8px}
+/* машины */
+.car{padding:0;overflow:hidden;display:flex;flex-direction:column;margin:0}
+.car .ph0{position:relative;aspect-ratio:16/10;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.car .price{position:absolute;left:10px;bottom:10px;background:rgba(18,20,23,.88);color:#fff;font-weight:800;padding:5px 10px;border-radius:8px;font-size:15px}
+.car .st{position:absolute;right:10px;top:10px}
+.car .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.car .t{font-weight:700;font-size:16px}
+.car .body .row{margin-top:auto}.car select{width:auto;padding:5px 8px;font-size:13px}
+.ph{position:relative;width:112px}.ph img,.ph video{width:112px;height:84px;object-fit:cover;border-radius:10px;display:block}.ph button{position:absolute;top:4px;right:4px;padding:0 7px;border-radius:6px}
+/* чат и карточка WhatsApp */
+.chat{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:12px;margin:10px 0;background:var(--soft);border-radius:12px}
+.m{padding:8px 12px;border-radius:12px;max-width:82%;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.m.bot{align-self:flex-end;background:var(--bubbleme);border-color:transparent}.m.owner{align-self:flex-end;background:var(--warnbg);border-color:transparent}.m.note{align-self:center;background:var(--accbg);border-color:transparent;font-size:13px}
+.m img{max-width:240px;width:100%;border-radius:8px;display:block;margin-bottom:6px}.m .who{font-size:11px;color:var(--mute);display:block;margin-bottom:2px}
+.wa{background:#e5ddd5;border-radius:14px;padding:14px;display:flex}@media(prefers-color-scheme:dark){.wa{background:#0b141a}}
+.wa .m{max-width:330px;background:var(--bubbleme);border:0;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.clients tr{cursor:pointer}.clients tr:hover td{background:var(--soft)}
+dialog{border:0;border-radius:16px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(10,12,15,.55)}
+dialog .in{padding:16px}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);font-weight:700;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}.sec:first-child{border:0;margin-top:0;padding-top:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--head);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+@media(max-width:640px){header{padding:calc(8px + env(safe-area-inset-top)) 12px 0}.logo small{display:none}.pills .pill:not(.main){display:none}main{padding:12px}
+ input,select,textarea,button{font-size:16px}.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block}table.stack td{border:0;padding:2px 0}table.stack tr{border-bottom:1px solid var(--line);padding:10px 0}}
+</style></head><body>
+<header><div class="top"><div class="logo"><i>Л</i><div>DEMO AUTO<small>ассистент продаж в WhatsApp</small></div></div><div class="pills" id="pills"></div></div><nav></nav></header>
+<main></main><dialog id="dlg"></dialog>
+<script>
+const $=(s,e=document)=>e.querySelector(s), main=$('main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n?Number(n).toLocaleString('ru-RU')+' ₸':'цена не указана';
+// *жирный* в WhatsApp → <b>
+const waText=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+async function api(url,method='GET',body,raw){const r=await fetch('/api/'+url,{method,headers:{'x-panel':'1'},body:raw?body:body&&JSON.stringify(body)});if(r.status==401){location.reload();throw new Error('Войдите заново')}const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+addEventListener('unhandledrejection',e=>alert(e.reason.message));
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+const tabs={home:'Главная',cars:'Машины',tiktok:'TikTok',clients:'Клиенты',wishes:'Ожидают',stats:'Статистика',test:'Проверка бота',personal:'Личные контакты',settings:'Настройки',logs:'Журнал'};
+let tab='home', S, timer, waiting=0;
+function nav(){$('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${v}${k=='clients'&&waiting?`<span class="badge">${waiting}</span>`:''}</button>`).join('')}
+function pills(){if(!S)return;const w=S.whatsapp||{},s=S.settings;$('#pills').innerHTML=`<span class="pill main ${s.bot_enabled?'on':''}">${s.bot_enabled?(s.test_mode?'Бот: тест':'Бот работает'):'Бот выключен'}</span><span class="pill ${w.status=='подключен'?'on':'bad'}">WhatsApp: ${esc(w.status||'—')}</span>`;waiting=S.stats['Ждут вас']||0;nav()}
+async function refresh(){S=await api('state');pills();return S}
+function go(t){tab=t;clearInterval(timer);nav();main.innerHTML='<div class="mute">Загрузка…</div>';views[t]();scrollTo(0,0)}
+const options=(list,v)=>list.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
+const table=(rows,empty='Пока пусто',cls='stack')=>`<table class="${cls}">${rows||`<tr><td class="mute">${empty}</td></tr>`}</table>`;
+const chip=st=>`<span class="chip ${st=='в наличии'?'ok':st=='резерв'?'res':st=='на проверке'?'att':'sold'}">${esc(st)}</span>`;
+async function teach(question,bad){const good=prompt(`Клиент: ${question}\n\nКак надо было ответить?`,bad);if(good&&good.trim()){await api('examples','POST',{question,good});toast('Запомнил. Бот учтёт это в похожих вопросах')}}
+// результат решения по видео: ссылки wa.me для клиентов не должны исчезнуть вместе с подсказкой
+function showText(t){if(!/https?:\/\//.test(t))return toast(t);const d=$('#dlg');
+ d.innerHTML=`<div class="in"><h3>Готово</h3><div style="line-height:1.7">${esc(t).replace(/https:\/\/wa\.me\/[^\s<]+/g,u=>`<a class="btn sm p" href="${u}" target="_blank">✉️ Написать</a>`).replace(/(?<!href=")https?:\/\/[^\s<"]+/g,u=>`<a href="${u}" target="_blank">ссылка</a>`).replace(/\n/g,'<br>')}</div><p class="mute">Нажмите «Написать» — откроется WhatsApp с готовым сообщением клиенту, останется отправить.</p><p class="row"><button onclick="dlg.close()">Закрыть</button></p></div>`;d.showModal()}
+// предпросмотр карточки машины, как её увидит клиент в WhatsApp
+async function showCard(id){const c=await api('card/'+id),d=$('#dlg');
+ d.innerHTML=`<div class="in"><h3>Карточка для клиента</h3><p class="mute">Так бот отправит машину, когда клиент ищет что-то под свой запрос.</p><div class="wa"><div class="m">${c.cover?`<img src="${c.cover}">`:''}${waText(c.text)}</div></div>
+ <p class="row"><button class="p" id="cp">Скопировать текст</button><button onclick="dlg.close()">Закрыть</button></p></div>`;
+ $('#cp',d).onclick=async()=>{try{await navigator.clipboard.writeText(c.text);toast('Скопировано')}catch{prompt('Скопируйте:',c.text)}};d.showModal()}
+const views={
+async home(){const draw=async()=>{await refresh();if(tab!='home')return;const s=S.settings,w=S.whatsapp;
+ main.innerHTML=`<div class="card hero"><button class="switch ${s.bot_enabled?'on':''}" aria-label="Бот" onclick="toggle('bot_enabled',${!s.bot_enabled})"></button>
+ <div class="sp"><b>${s.bot_enabled?'Бот отвечает клиентам':'Бот выключен'}</b><div class="mute">${s.bot_enabled?(s.test_mode?'Тестовый режим: отвечает только тестовым номерам':'Отвечает всем, кроме личных контактов'):'Нажмите переключатель, чтобы включить'}</div></div>
+ <label class="chk" style="color:#fff;margin:0"><input type="checkbox" ${s.test_mode?'checked':''} onchange="toggle('test_mode',this.checked)">Тестовый режим</label></div>
+ ${!s.gemini_key&&!s.groq_key?'<div class="card alert">Не указан ключ ИИ — откройте <a href="#" onclick="go(\'settings\')">Настройки</a>.</div>':''}
+ ${!s.tg_chat?'<div class="card alert w">Telegram-уведомления не подключены: если WhatsApp отключится, вы не узнаете. Настройки → Уведомления.</div>':''}
+ <div class="tiles">${Object.entries(S.stats).map(([k,v])=>`<div class="tile ${(k=='Ждут вас'||k.startsWith('TikTok'))&&v?'hot':''}" onclick="go('${k=='Машин в наличии'?'cars':k=='Сообщений за сутки'?'stats':k.startsWith('TikTok')?'tiktok':'clients'}')"><div class="n">${v}</div><div class="mute">${k}</div></div>`).join('')}</div>
+ <div class="card"><h3>WhatsApp: ${esc(w.status)}</h3>${w.qr?`<p>На телефоне: WhatsApp → Связанные устройства → Привязка устройства, и наведите камеру:</p><div class="qr"><img src="${w.qr}" alt="QR"></div>`:w.status=='подключен'?`<div class="mute">Номер +${esc(w.me)} подключён как связанное устройство.</div>`:'<div class="mute">Подключаюсь…</div>'}</div>`};
+ await draw();timer=setInterval(draw,4000)},
+async cars(){const cars=await api('cars');await refresh();
+ main.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Машины <span class="mute">${cars.filter(c=>c.status=='в наличии'||c.status=='резерв').length} в продаже${cars.some(c=>c.status=='на проверке')?` · ${cars.filter(c=>c.status=='на проверке').length} на проверке`:''}</span></h2><span class="sp"></span>
+ <button class="p" onclick="editCar()">+ Добавить</button><button onclick="dictate()">🎤 Продиктовать</button></div>
+ <div class="card row"><input style="flex:1;min-width:180px" placeholder="Поиск: марка, модель, год, цвет" oninput="for(const c of document.querySelectorAll('[data-s]'))c.hidden=!c.dataset.s.includes(this.value.toLowerCase())">
+ <a class="btn" href="/api/export/cars">⬇ CSV для Excel</a><label class="btn" style="margin:0;color:var(--ink);font-size:15px">⬆ Загрузить CSV<input type="file" accept=".csv" hidden onchange="importCsv(this.files[0])"></label></div>
+ <div class="grid">${cars.map(c=>{const img=c.photos.find(f=>!f.endsWith('.mp4'));return `<div class="card car" data-s="${esc([c.brand,c.model,c.year,c.color,c.status,c.id].join(' ').toLowerCase())}">
+ <div class="ph0" style="${img?`background-image:url('/photos/${c.id}/${encodeURIComponent(img)}')`:''}">${img?'':'нет фото'}<span class="price">${money(c.price)}</span><span class="st">${chip(c.status)}</span></div>
+ <div class="body"><div class="t">${esc(c.brand)} ${esc(c.model)} ${c.year||''}</div>
+ <div class="mute">№${c.id}${c.mileage?' · '+Number(c.mileage).toLocaleString('ru-RU')+' км':''}${c.transmission?' · '+esc(c.transmission):''} · фото: ${c.photos.length}${c.defects.length?' · повреждений: '+c.defects.length:''}</div>
+ <div class="row"><select onchange="api('cars','POST',{id:${c.id},status:this.value}).then(()=>go('cars'))">${options(S.carStatuses,c.status)}</select><span class="sp"></span><button class="sm" onclick="showCard(${c.id})">Карточка</button><button class="sm p" onclick="editCar(${c.id})">Открыть</button></div></div></div>`}).join('')||'<div class="card mute">Машин пока нет — добавьте первую.</div>'}</div>`},
+async tiktok(){const draw=async()=>{if(tab!='tiktok')return;const {list,status:st}=await api('videos');await refresh();const s=S.settings;
+ const kind={arrival:'поступление',sold:'продажа',other:'другое'};
+ const stc=x=>x=='опубликовано'||x=='снято с продажи'?'ok':x=='ждёт решения'?'att':x=='ошибка'?'res':'';
+ const buttons=v=>{if(v.status=='ждёт решения'&&v.kind=='arrival')return `<button class="sm p" data-a="${v.id}:publish">Опубликовать</button><button class="sm" data-a="${v.id}:reject">Не публиковать</button>`;
+  if(v.status=='ждёт решения'&&v.kind=='sold')return `${(v.data.candidates||[]).map(c=>`<button class="sm p" data-a="${v.id}:sold:${c.id}">Продана ${esc(c.title)}</button>`).join('')}<input class="sm" style="width:120px" placeholder="или № машины" id="n${v.id}"><button class="sm" data-s="${v.id}">Отметить</button><button class="sm" data-a="${v.id}:keep">Ничего не снимать</button>`;
+  if(v.status=='снято с продажи')return `<button class="sm" data-a="${v.id}:undo">Вернуть в продажу</button>`;
+  if(v.status=='пропущено'||v.status=='ошибка')return `<button class="sm" data-a="${v.id}:process">Обработать</button>`;return ''};
+ const why=v=>esc(v.error||v.data?.review?.reason||v.data?.analysis?.evidence||'');
+ main.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">TikTok <span class="mute">@${esc(s.tiktok_account||'—')}</span></h2><span class="sp"></span><button class="p" id="chk">Проверить сейчас</button></div>
+ ${!s.gemini_key?'<div class="card alert">Нужен ключ Gemini — он смотрит видео. Настройки → Искусственный интеллект.</div>':''}
+ ${!s.tiktok_enabled?'<div class="card alert w">Слежение за TikTok выключено (Настройки → TikTok).</div>':''}
+ ${st.lastError?`<div class="card alert w">Не получилось посмотреть TikTok: ${esc(st.lastError)}<br>Пока можно вставлять ссылки ниже или присылать их боту в Telegram.</div>`:''}
+ <div class="card"><div class="mute" style="margin-bottom:8px">Бот сам смотрит новые видео каждые ${esc(s.tiktok_check_min)} мин: поступление — добавляет машину (с видео, обложкой, характеристиками и опциями из интернета), продажа — снимает с продажи. Сомнения решаете вы: кнопками в Telegram или здесь. ${st.running?'<b>Сейчас проверяю…</b>':st.lastCheck?'Последняя проверка: '+new Date(st.lastCheck).toLocaleString('ru-RU'):''} ${st.note?'· '+esc(st.note):''}</div>
+ <form class="row" id="uf"><input id="url" style="flex:1;min-width:220px" placeholder="Ссылка на видео TikTok"><button class="p">Обработать ссылку</button></form></div>
+ <div class="card">${table(list.map(v=>`<tr><td class="mute" style="white-space:nowrap">${v.posted_at?new Date(v.posted_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}<div><a href="${esc(v.url)}" target="_blank">видео</a></div></td>
+  <td>${v.kind?'<b>'+esc(kind[v.kind]||v.kind)+'</b> ':''}<span class="chip ${stc(v.status)}">${esc(v.status||'новое')}</span>${v.car_id?` <a href="#" onclick="editCar(${v.car_id});return false">машина №${v.car_id}</a>`:''}<div class="mute">${esc((v.description||'').slice(0,140))}</div>${why(v)?`<div class="mute">💬 ${why(v)}</div>`:''}</td>
+  <td><div class="row">${buttons(v)}</div></td></tr>`).join(''),'Видео ещё не смотрели. Нажмите «Проверить сейчас» или вставьте ссылку.')}</div>`;
+ $('#chk').onclick=async()=>{await api('videos/check','POST');toast('Проверяю TikTok…');setTimeout(draw,1500)};
+ $('#uf').onsubmit=async e=>{e.preventDefault();await api('videos/url','POST',{url:$('#url').value});toast('Смотрю видео, это минута-две');setTimeout(draw,1500)};
+ main.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const [id,a,arg]=b.dataset.a.split(':');b.disabled=true;try{const r=await api(`videos/${id}/${a}`,'POST',{arg});showText(r.text||(r.started?'Смотрю видео, это минута-две':'Готово'))}finally{draw()}});
+ main.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const id=b.dataset.s,n=$('#n'+id).value.replace(/\D/g,'');if(!n)return alert('Впишите номер машины из вкладки «Машины»');const r=await api(`videos/${id}/sold`,'POST',{arg:n});showText(r.text);draw()})};
+ await draw();timer=setInterval(()=>{const f=document.activeElement;if(!(f&&main.contains(f)&&f.tagName=='INPUT'))draw()},8000)},
+async clients(){const list=await api('clients');await refresh();
+ main.innerHTML=`<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Клиенты</h2><span class="sp"></span><a class="btn" href="/api/export/clients">⬇ CSV</a></div>
+ <div class="card">${table(list.map((c,i)=>`<tr data-i="${i}"><td><b>${esc(c.name||'без имени')}</b><div class="mute">+${esc(c.phone||'?')}</div></td><td><span class="chip">${esc(c.status)}</span>${c.attention?`<div><span class="chip att">${esc(c.attention)}</span></div>`:''}</td><td class="mute">${new Date(c.last_contact).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td></tr>`).join(''),'Пока никого','stack clients')}</div>`;
+ main.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openClient(list[b.dataset.i]))},
+async wishes(){const l=await api('wishes');
+ main.innerHTML=`<h2>Ожидают машину</h2><div class="card"><div class="mute" style="margin-bottom:8px">Кто какую машину ждёт. Бот сам первым не пишет — решаете вы. Когда такая появится, придёт уведомление.</div>${table(l.map(w=>`<tr><td><b>${esc(w.name||'без имени')}</b><div class="mute">+${esc(w.phone||'?')}</div></td><td>${esc([w.brand,w.model,w.body].filter(Boolean).join(' '))} ${w.max_price?'<span class="mute">до '+w.max_price.toLocaleString('ru-RU')+' ₸</span>':''}</td><td>${w.matches.length?'<span class="chip ok">Есть: '+esc(w.matches.map(m=>m.title).join(', '))+'</span>':'<span class="mute">пока нет</span>'}</td><td><button class="sm" data-d="${w.id}">Убрать</button></td></tr>`).join(''))}</div>`;
+ main.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('wishes/'+b.dataset.d,'DELETE');go('wishes')})},
+async stats(){const s=await api('stats'),ex=await api('examples');
+ const block=(title,rows)=>`<div class="card"><h3>${title}</h3>${table(rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><b>${v}</b></td></tr>`).join(''),'Пока пусто','')}</div>`;
+ main.innerHTML=`<h2>Статистика</h2><div class="g2" style="gap:14px">${block('Общее',s.totals)+block('Клиенты по статусам',s.statuses)+block('Чем интересуются чаще',s.popular)+block('Что ищут, а у нас нет',s.missing)}</div>
+ <div class="card"><h3>Не ответили боту больше суток</h3>${table(s.silent.map(x=>`<tr><td><b>${esc(x.name||'')}</b> +${esc(x.phone||'?')}</td><td class="mute">${esc(x.text.slice(0,160))}</td></tr>`).join(''))}</div>
+ <div class="card"><h3>Ваши примеры ответов («Ответить так»)</h3>${table(ex.map(e=>`<tr><td class="mute">${esc(e.question)}</td><td>${esc(e.good)}</td><td><button class="sm d" data-d="${e.id}">Удалить</button></td></tr>`).join(''))}</div>`;
+ main.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('examples/'+b.dataset.d,'DELETE');go('stats')})},
+async personal(){const list=await api('personal');
+ main.innerHTML=`<h2>Личные контакты</h2><div class="card"><div class="mute">Этим номерам бот никогда не отвечает и их переписку не сохраняет. Один номер на строку, можно с именем.</div><textarea id="pl" rows="5" placeholder="+7 701 123 45 67 Мама&#10;87771234567 Брат" style="margin:10px 0"></textarea><button class="p" id="add">Добавить</button></div>
+ <div class="card">${table(list.map(p=>`<tr><td>+${esc(p.phone)}</td><td>${esc(p.name)}</td><td style="text-align:right"><button class="sm d" data-p="${esc(p.phone)}">Убрать</button></td></tr>`).join(''),'Список пуст','')}</div>`;
+ $('#add').onclick=async()=>{const r=await api('personal','POST',{list:$('#pl').value});toast('Добавлено: '+r.added);go('personal')};
+ main.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{await api('personal/'+b.dataset.p,'DELETE');go('personal')})},
+test(){main.innerHTML=`<h2>Проверка бота</h2><div class="card"><div class="mute">Напишите как клиент. WhatsApp не нужен, нужен только ключ ИИ. Каждое сообщение расходует лимит. Попробуйте: «что есть до 8 млн?»</div><div class="chat" id="c"></div><form class="row"><input id="t" style="flex:1" placeholder="Здравствуйте, камри есть?"><button class="p">Отправить</button><button type="button" id="r">Сначала</button></form></div>`;
+ const c=$('#c'),add=(cls,h)=>{c.insertAdjacentHTML('beforeend',`<div class="m ${cls}">${h}</div>`);c.scrollTop=1e9};
+ $('form').onsubmit=async e=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';add('',esc(t));add('note','бот печатает…');const typing=c.lastElementChild;
+  try{const r=await api('simulate','POST',{text:t});typing.remove();for(const o of r.out){if(o.note){add('note','🔔 '+esc(o.note));continue}add('bot',o.photo?`<img src="${esc(o.photo)}">${waText(o.caption||'')}`:waText(o.text));if(o.text){const btn=document.createElement('button');btn.className='sm';btn.textContent='Ответить так';btn.onclick=()=>teach(t,o.text);c.lastElementChild.append(document.createElement('br'),btn)}}}catch(err){typing.textContent=err.message}};
+ $('#r').onclick=async()=>{await api('simulate','POST',{reset:true});c.innerHTML=''}},
+async settings(){await refresh();const s=S.settings;
+ const F=[['Бот'],['test_numbers','Тестовые номера (через запятую)'],['auto_cards','Присылать клиентам карточки подходящих машин (фото + описание) под их запрос','bool'],['silent_on_personal','Молчать на явно личные сообщения','bool'],['tell_pledge_amount','Называть клиентам сумму залога','bool'],['debounce_sec','Ждать перед ответом, сек (клиент часто пишет несколькими сообщениями)','number'],['owner_pause_hours','Пауза бота в чате после вашего ответа, часов','number'],['offline_reply_hours','Отвечать на сообщения, пришедшие пока программа была выключена, если им меньше, часов (старше — только уведомление вам)','number'],['hourly_limit','Максимум ответов одному чату в час','number'],['max_photos','Максимум фото на машину','number'],
+ ['Искусственный интеллект'],['primary_ai','Какой ИИ основной для текста','select',[['gemini','Gemini (умнее, иногда перегружен)'],['groq','Groq (быстрее)']]],['gemini_key','Ключ Gemini (aistudio.google.com → Get API key). Нужен для фото и голоса','password'],['gemini_models','Модели Gemini по порядку'],['groq_key','Ключ Groq (console.groq.com → API Keys) — запасной ИИ и расшифровка голосовых','password'],['groq_models','Модели Groq по порядку'],
+ ['Уведомления'],['tg_token','Токен Telegram-бота (от @BotFather)','password'],['tg_chat','Ваш Telegram chat id (заполнится кнопкой «Подключить Telegram»)'],['notify_owner','Дублировать уведомления мне в WhatsApp (чат с собой)','bool'],
+ ['Салон'],['salon_name','Название салона'],['owner_name','Имя владельца/менеджера'],['city','Город'],['salon_address','Адрес'],['salon_hours','Часы работы'],['salon_about','О салоне','area'],['purchase_terms','Условия покупки: банки, кредит, рассрочка, первоначальный взнос, trade-in, выкуп (бот называет их клиентам)','area'],['sell_terms','Продажа авто клиента через салон: комиссия и условия (бот называет их тем, кто хочет продать машину)','area'],
+ ['Тексты и правила'],['intro','Приветствие в первом сообщении'],['handoff_reply','Ответ, когда клиент просит живого человека'],['handoff_words','Фразы «позвать человека» (через запятую)','area'],['repair_prices','Цены на ремонт (проверьте и поправьте)','area'],['extra_rules','Ваши дополнительные правила для бота','area'],
+ ['TikTok и проверка ИИ'],['tiktok_enabled','Следить за TikTok салона: новые машины добавлять, проданные снимать с продажи','bool'],['tiktok_account','Аккаунт TikTok (без @)'],['tiktok_check_min','Проверять новые видео каждые, минут','number'],['tiktok_backfill_days','При первом запуске взять видео за последние, дней','number'],['tiktok_autopublish','Публиковать машину сразу, если ИИ-проверяющий уверен (иначе — черновик и вопрос вам)','bool'],['claude_key','Ключ Claude (console.anthropic.com) — второй, независимый ИИ-проверяющий. Без ключа проверяет Gemini','password'],['claude_model','Модель Claude'],
+ ['Резервная копия'],['backup_dir','Папка для копии на другом диске или в облаке, например C:\\Users\\Имя\\OneDrive (копируются база и фото раз в час)']];
+ const field=([k,l,t,opts])=>!l?`<div class="sec">${k}</div>`:t=='bool'?`<label class="chk"><input type="checkbox" name="${k}" ${s[k]?'checked':''}>${l}</label>`:`<label>${l}</label>${t=='area'?`<textarea name="${k}" rows="4">${esc(s[k])}</textarea>`:t=='select'?`<select name="${k}">${opts.map(([v,n])=>`<option value="${v}" ${s[k]==v?'selected':''}>${n}</option>`).join('')}</select>`:`<input name="${k}" type="${t||'text'}" value="${esc(s[k])}" ${t=='password'?'autocomplete="off" placeholder="не указан"':''}>`}`;
+ main.innerHTML=`<h2>Настройки</h2><form class="card">${F.map(field).join('')}
+ <p class="row" style="margin-top:18px"><button class="p">Сохранить</button><button type="button" id="tgfind">Подключить Telegram</button><button type="button" id="tgtest">Проверить уведомление</button><button type="button" id="bk">Сделать копию сейчас</button></p></form>`;
+ const collect=()=>{const o={},el=$('form').elements;for(const [k,l,t] of F){if(!l)continue;o[k]=t=='bool'?el[k].checked:el[k].value}return o};
+ $('#tgfind').onclick=async()=>{await api('settings','POST',{tg_token:$('[name=tg_token]').value});const r=await api('telegram/find','POST');toast('Подключено: '+r.name);go('settings')};
+ $('#tgtest').onclick=async()=>{await api('telegram/test','POST');toast('Отправлено')};
+ $('#bk').onclick=async()=>{await api('settings','POST',collect());const r=await api('backup','POST');alert(r.to?'Копия сохранена в '+r.to:'Копия сделана только в папке программы (data\\backups). Укажите папку на другом диске, если её ещё нет, и посмотрите Журнал.')};
+ $('form').onsubmit=async e=>{e.preventDefault();await api('settings','POST',collect());await refresh();toast('Сохранено')}},
+async logs(){const l=await api('logs');main.innerHTML=`<h2>Журнал</h2><div class="card">${table(l.map(x=>`<tr><td class="mute" style="white-space:nowrap">${new Date(x.created_at).toLocaleString('ru-RU')}</td><td><span class="chip ${x.level=='error'?'att':x.level=='warn'?'res':''}">${esc(x.level)}</span></td><td style="overflow-wrap:anywhere">${esc(x.text)}</td></tr>`).join(''))}</div>`}
+};
+// фото с телефона (в т.ч. HEIC в Safari) уменьшаем и переводим в JPG
+async function prepare(f){if(!f.type.startsWith('image/')&&!/\.hei[cf]$/i.test(f.name))return{name:f.name,data:f};
+ try{const u=URL.createObjectURL(f),img=new Image();img.src=u;await img.decode();const k=Math.min(1,1920/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ return{name:'photo.jpg',data:await new Promise(r=>c.toBlob(r,'image/jpeg',0.85))}}catch{if(/\.hei[cf]$/i.test(f.name))throw new Error('Этот браузер не умеет открывать HEIC. Загрузите фото с iPhone через Safari или включите на iPhone: Настройки → Камера → Форматы → «Наиболее совместимый»');return{name:f.name,data:f}}}
+async function toggle(k,v){if(k=='test_mode'&&!v&&!confirm('Бот начнёт отвечать всем, кроме личных контактов. Список личных контактов заполнен?'))return go('home');await api('settings','POST',{[k]:v});go('home')}
+async function importCsv(f){const r=await api('import','POST',await f.text(),true);alert(`Загружено: ${r.added}\n${r.errors.join('\n')}`);go('cars')}
+function dictate(){main.innerHTML=`<h2>Продиктовать машину</h2><div class="card"><p class="mute">Нажмите в поле, затем значок микрофона на клавиатуре айфона и говорите: марка, модель, год, цена, пробег, коробка, комплектация, все нюансы.</p><textarea id="v" rows="8"></textarea><p class="row"><button class="p" id="fill">Заполнить карточку</button><button onclick="go('cars')">Назад</button></p></div>`;
+ $('#fill').onclick=async()=>{const b=$('#fill');b.disabled=true;b.textContent='Заполняю…';try{const car=await api('voicecar','POST',{text:$('#v').value});await editCar(null,car)}finally{b.disabled=false;b.textContent='Заполнить карточку'}}}
+async function editCar(id,draft){const c=id?(await api('cars')).find(x=>x.id==id):{status:'в наличии',photos:[],defects:[],...draft};await refresh();
+ const L={brand:'Марка *',model:'Модель *',year:'Год',price:'Цена, ₸',mileage:'Пробег, км',color:'Цвет',body:'Кузов',transmission:'Коробка',drive:'Привод',engine:'Двигатель',fuel:'Топливо',steering:'Руль',vin:'VIN',equipment:'Комплектация',description:'Описание (попадает в карточку для клиента)',nuances:'Нюансы (царапины, замены, история)',painted:'Крашеные детали (сколько и какие)',puttied:'Шпаклёванные детали',pledge:'В залоге?',pledge_bank:'Банк залога',pledge_amount:'Сумма залога, ₸',video_url:'Видео (ссылка на TikTok, уходит в карточку клиенту)',specs:'Типовые характеристики модели — найдено в интернете',options_info:'Комплектации и опции модели, что они значат — найдено в интернете'};
+ main.innerHTML=`<div class="row" style="margin-bottom:14px"><button onclick="go('cars')">← Назад</button><h2 style="margin:0">${id?`№${id} ${esc(c.brand)} ${esc(c.model)} ${c.year||''}`:'Новая машина'}</h2><span class="sp"></span>${id?`<button onclick="showCard(${id})">Карточка для клиента</button>`:''}</div>
+ ${draft?'<div class="card alert w">Проверьте каждое поле, особенно цену, пробег и нюансы, и нажмите «Сохранить».</div>':''}<form class="card"><div class="g2">${Object.entries(L).map(([k,l])=>`<div style="${['equipment','description','nuances','video_url','specs','options_info'].includes(k)?'grid-column:1/-1':''}"><label>${l}</label>${k=='pledge'?`<select name="pledge">${['','нет','да'].map(x=>`<option value="${x}" ${(c.pledge||'')==x?'selected':''}>${x||'не указано'}</option>`).join('')}</select>`:['equipment','description','nuances','specs','options_info'].includes(k)?`<textarea name="${k}" rows="${['specs','options_info'].includes(k)?6:3}">${esc(c[k])}</textarea>`:`<input name="${k}" value="${esc(c[k])}">`}</div>`).join('')}<div><label>Статус</label><select name="status">${options(S.carStatuses,c.status)}</select></div></div>
+ <p class="row"><button class="p">Сохранить</button>${id?`<span class="sp"></span><button type="button" class="d" id="del">Удалить машину</button>`:''}</p></form>
+ ${id?`<div class="card"><h3>Фото и видео</h3><div class="mute">Первое фото — обложка карточки. Можно выбрать сразу много.</div><input type="file" multiple accept="image/*,.heic,video/mp4" id="files" style="margin:10px 0"><div id="progress" class="mute"></div><div class="row">${c.photos.map(f=>`<div class="ph">${f.endsWith('.mp4')?`<video src="/photos/${id}/${encodeURIComponent(f)}"></video>`:`<img src="/photos/${id}/${encodeURIComponent(f)}">`}<button class="sm" data-f="${esc(f)}">×</button></div>`).join('')}</div></div>`:'<div class="card mute">Сначала сохраните, потом добавите фото.</div>'}
+ ${id?`<div class="card"><h3>Фото повреждений: сколы, царапины, вмятины</h3><p class="mute">Сначала напишите, что на фото, потом выберите снимки. Клиент получит их с этой подписью.</p><input id="note" placeholder="вмятина на левой передней двери"><input type="file" multiple accept="image/*,.heic,video/mp4" id="dfiles" style="margin:10px 0"><div class="row">${c.defects.map(d=>`<div class="ph"><img src="/photos/${id}/${encodeURIComponent(d.file)}"><button class="sm" data-f="${esc(d.file)}">×</button><div class="mute">${esc(d.note)}</div></div>`).join('')}</div></div>`:''}`;
+ $('form').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));if(id)o.id=id;const r=await api('cars','POST',o);toast('Сохранено');editCar(r.id)};
+ if(id){$('#dfiles').onchange=async e=>{const note=$('#note').value.trim();if(!note){alert('Сначала напишите, что на фото');e.target.value='';return}for(const f of [...e.target.files]){const p=await prepare(f);await api(`photos/${id}?kind=defect&note=${encodeURIComponent(note)}&name=${encodeURIComponent(p.name)}`,'POST',p.data,true)}editCar(id)};
+  $('#del').onclick=async()=>{if(confirm('Удалить машину и все её фото?')){await api('cars/'+id,'DELETE');go('cars')}};
+  $('#files').onchange=async e=>{const all=[...e.target.files];for(const [i,f] of all.entries()){$('#progress').textContent=`Загружаю ${i+1} из ${all.length}…`;const p=await prepare(f);await api(`photos/${id}?name=${encodeURIComponent(p.name)}`,'POST',p.data,true)}editCar(id)};
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{await api(`photos/${id}/${encodeURIComponent(b.dataset.f)}`,'DELETE');editCar(id)})}}
+async function openClient(c){const [msgs,cars]=await Promise.all([api('messages/'+encodeURIComponent(c.chat)),api('cars')]),u='client/'+encodeURIComponent(c.chat),paused=c.paused_until>Date.now();
+ const who={client:'клиент',bot:'бот',owner:'вы'};
+ main.innerHTML=`<div class="row" style="margin-bottom:14px"><button onclick="go('clients')">← Назад</button><h2 style="margin:0">${esc(c.name||'Клиент')} <span class="mute">+${esc(c.phone||'?')}</span></h2>${c.phone?`<a class="btn" href="https://wa.me/${esc(c.phone)}" target="_blank">Открыть в WhatsApp</a>`:''}${paused?'<span class="chip res">бот на паузе в этом чате</span>':''}</div>
+ ${c.attention?`<div class="card alert">${esc(c.attention)}</div>`:''}
+ <div class="card"><div class="chat">${msgs.map((m,i)=>`<div class="m ${m.role=='client'?'':m.role}"><span class="who">${who[m.role]||m.role} · ${new Date(m.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>${waText(m.text)}${m.role=='bot'&&!m.text.startsWith('[')?`<br><button class="sm" data-teach="${i}">Ответить так</button>`:''}</div>`).join('')||'<div class="mute">Переписки нет</div>'}</div>
+ <form class="row" id="s"><input style="flex:1" id="t" placeholder="Написать клиенту самому (бот встанет на паузу)"><button class="p">Отправить</button></form>
+ <div class="row" style="margin-top:8px"><select id="card" style="flex:1">${cars.filter(x=>x.status!='продана').map(x=>`<option value="${x.id}">№${x.id} ${esc(x.brand)} ${esc(x.model)} ${x.year||''} — ${money(x.price)}</option>`).join('')}</select><button id="sendcard">Отправить карточку</button></div></div>
+ <form id="f" class="card"><h3>Карточка клиента</h3><div class="g2">${[['name','Имя'],['budget','Бюджет'],['trade_in','Своё авто'],['visit_time','Когда приедет']].map(([k,l])=>`<div><label>${l}</label><input name="${k}" value="${esc(c[k])}"></div>`).join('')}<div><label>Статус</label><select name="status">${options(S.clientStatuses,c.status)}</select></div></div><label>Заметки</label><textarea name="notes" rows="3">${esc(c.notes)}</textarea>
+ <p class="row"><button class="p">Сохранить</button><button type="button" id="pause">${paused?'Вернуть бота':'Забрать чат себе'}</button>${c.attention?'<button type="button" id="done">Отметить обработанным</button>':''}<span class="sp"></span><button type="button" class="d" id="del">Удалить клиента</button></p></form>`;
+ $('.chat').scrollTop=1e9;
+ main.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>{const i=+b.dataset.teach,q=msgs.slice(0,i).reverse().find(m=>m.role=='client');if(q)teach(q.text,msgs[i].text)});
+ const again=async()=>openClient((await api('clients')).find(x=>x.chat==c.chat));
+ $('#f').onsubmit=async e=>{e.preventDefault();await api(u,'POST',Object.fromEntries(new FormData(e.target)));toast('Сохранено');again()};
+ $('#pause').onclick=async()=>{await api(u,'POST',{paused_until:paused?0:Date.now()+365*864e5});again()};
+ if($('#done'))$('#done').onclick=async()=>{await api(u,'POST',{attention:''});again()};
+ $('#del').onclick=async()=>{if(confirm('Удалить клиента и переписку?')){await api(u,'DELETE');go('clients')}};
+ $('#sendcard').onclick=async()=>{const id=$('#card').value;if(!id)return;if(!confirm('Отправить клиенту карточку этой машины?'))return;await api('sendcard/'+encodeURIComponent(c.chat),'POST',{id});toast('Карточка отправлена');again()};
+ $('#s').onsubmit=async e=>{e.preventDefault();await api('send/'+encodeURIComponent(c.chat),'POST',{text:$('#t').value});again()}}
+refresh().catch(()=>{});go('home');
+</script></body></html>
